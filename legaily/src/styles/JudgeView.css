@@ -1,0 +1,265 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary);
+}
+
+.judge-container {
+  min-height: calc(100vh - 64px);
+  padding: 60px 24px 40px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background-color: var(--bg-primary);
+  position: relative;
+  z-index: 1;
+}
+
+/* Ashoka Chakra Watermark */
+.judge-container::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  height: 600px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%23C9A84C' stroke-width='1.5'/%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%23C9A84C' stroke-width='0.5'/%3E%3Cg transform='translate(50 50)'%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(15)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(30)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(45)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(60)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(75)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(90)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(105)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(120)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(135)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(150)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(165)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(180)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(195)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(210)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(225)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(240)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(255)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(270)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(285)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(300)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(315)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(330)'/%3E%3Cpath d='M0 -40 L2 -5 L0 0 L-2 -5 Z' fill='none' stroke='%23C9A84C' stroke-width='0.5' transform='rotate(345)'/%3E%3Ccircle cx='0' cy='0' r='10' fill='none' stroke='%23C9A84C' stroke-width='0.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.judge-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 800px;
+  background-color: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border-subtle);
+  padding: 48px;
+  box-sizing: border-box;
+  animation: pageLoad 0.4s ease-in-out forwards;
+}
+
+.judge-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.judge-title {
+  font-family: var(--font-heading);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.judge-info {
+  background: var(--bg-elevated);
+  padding: 24px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+/* Gold bordered chip */
+.judge-role {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-gold);
+  background: rgba(201, 168, 76, 0.06);
+  border: 1px solid var(--accent-gold);
+  padding: 6px 14px;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: var(--font-body);
+  margin-bottom: 16px;
+}
+
+.judge-cid {
+  font-size: 1rem;
+  font-family: var(--font-mono);
+  background: rgba(201, 168, 76, 0.05);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  color: var(--accent-gold);
+  display: inline-block;
+  margin-bottom: 12px;
+  border: 1px solid var(--border-subtle);
+}
+
+.judge-instructions {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.upload-wrapper, .lawyer-select-wrapper {
+  background: var(--bg-secondary);
+  padding: 32px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 24px;
+}
+
+.upload-label {
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.upload-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.upload-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  outline: none;
+  font-family: var(--font-body);
+}
+
+.upload-input:focus {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.25);
+}
+
+.upload-input:disabled {
+  background: rgba(255, 255, 255, 0.02);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.upload-button {
+  width: 100%;
+  padding: 14px 24px;
+  background: var(--accent-gold);
+  color: var(--bg-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-body);
+}
+
+.upload-button:hover:not(:disabled) {
+  background: var(--accent-gold-hover);
+  transform: translateY(-1px);
+}
+
+.upload-button:disabled {
+  background: rgba(201, 168, 76, 0.3);
+  cursor: not-allowed;
+  color: rgba(255, 255, 255, 0.5);
+  transform: none;
+}
+
+.selected-file {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: var(--accent-gold);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Dialog styling to match theme */
+.dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(10, 14, 26, 0.8);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.dialog-box {
+  background-color: var(--bg-secondary);
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  width: 90%;
+  max-width: 440px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--border-subtle);
+}
+
+.dialog-box h3 {
+  margin-bottom: 24px;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.dialog-box input {
+  margin-bottom: 16px;
+}
+
+.dialog-buttons {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.dialog-buttons .upload-button {
+  flex: 1;
+}
+
+.dialog-buttons .cancel-button {
+  background: transparent;
+  color: var(--accent-gold);
+  border: 1px solid rgba(201, 168, 76, 0.4);
+}
+
+.dialog-buttons .cancel-button:hover {
+  background: var(--accent-gold-light);
+}
+
+/* Consistent Dropzone Style */
+.judge-dropzone {
+  border: 2px dashed rgba(201, 168, 76, 0.3);
+  border-radius: var(--radius-md);
+  padding: 48px 24px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--bg-elevated);
+  transition: all 0.3s ease;
+  margin-bottom: 24px;
+}
+
+.judge-dropzone:hover, .judge-dropzone.dragging {
+  border-color: var(--accent-gold);
+  background: var(--accent-gold-light);
+}

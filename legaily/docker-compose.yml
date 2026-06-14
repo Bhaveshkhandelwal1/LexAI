@@ -1,0 +1,36 @@
+name: legaily
+
+include:
+  - path: legaily-doc-ai/server/docker-compose.yml
+
+services:
+  frontend:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - WDS_SOCKET_PORT=0
+      - CHOKIDAR_USEPOLLING=true
+
+  backend:
+    build: ./legailybackend
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./legailybackend:/usr/src/app
+      - /usr/src/app/node_modules
+    environment:
+      - MONGO_URI=${MONGO_URI:-}
+      - FRONTEND_URL=http://localhost:3000
+
+  bharatlaw:
+    build: ./BharatLAW
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./BharatLAW:/app
+    environment:
+      - PYTHONUNBUFFERED=1

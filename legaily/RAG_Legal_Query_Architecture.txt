@@ -1,0 +1,106 @@
+LEGAILY — RAG-BASED LEGAL QUERY ARCHITECTURE & IMPLEMENTATION GUIDE
+========================================================================
+
+1. INTRODUCTION & RAG ARCHITECTURE OVERVIEW
+-------------------------------------------
+Legaily is an AI-powered legal assistance platform that employs Retrieval-Augmented Generation (RAG) to deliver precise, contextually accurate answers to legal queries based on the Indian Penal Code (IPC) and other statutory frameworks.
+
+A classic challenge of pure Large Language Models (LLMs) in the legal domain is "hallucination"—generating plausible-sounding but legally incorrect section numbers, outdated rules, or inaccurate bailability status. To mitigate this risk, Legaily uses a hybrid RAG architecture that anchors model responses in verified legal documents and structured in-memory knowledge bases.
+
+The RAG pipeline operates across three main logical layers:
+  1. Frontend Client: Captures user prompts and renders custom structured legal information panels.
+  2. Orchestration/API Router: Parses user intent to determine whether to execute structured statutory lookups (SLRE) or general conversational assistance.
+  3. AI & RAG Engine: Conducts hybrid semantic/keyword search over vector databases (FAISS) utilizing domain-specific embeddings (InLegalBERT), performs dense reranking (Cohere), constructs prompts, and invokes LLMs (Cohere Chat / Together AI Mistral-7B).
+
+---
+
+2. FILE REFERENCE MATRIX
+------------------------
+The legal query chatbot functionality is distributed across these specific files:
+
+A. Frontend Files:
+   * [1] legaily/src/pages/ChatbotPage.js
+     Role: Implements the React-based chat UI, handles chat history state, makes HTTP POST requests to the backend chat API, and dynamically renders either raw markdown or structured legal data sections (showing sections, descriptions, punishments, bailability, and cognizability).
+   * [2] legaily/src/config/api.js
+     Role: Configures client-side API endpoint mapping, declaring `API.chat` which routes to the FastAPI microservice (`/api/chat`).
+
+B. FastAPI Doc-AI Microservice Files:
+   * [3] legaily/legaily-doc-ai/server/apps/routes.py
+     Role: Defines the FastAPI endpoints. The `/chat/` route performs intent detection using regex patterns, then selects between the Structured Legal Response Engine (SLRE) pipeline or the general chat fallback.
+   * [4] legaily/legaily-doc-ai/server/apps/services/slre.py
+     Role: The main "Structured Legal Response Engine" core. Implements the Retrieve -> Validate -> Repair -> Enrich -> Generate -> Verify pipeline. Contains the verified `LEGAL_KNOWLEDGE_BASE` and `SECTION_CONTENT_HINTS` to enforce precise facts and ground LLM contexts.
+   * [5] legaily/legaily-doc-ai/server/apps/services/rag_engine.py
+     Role: The unified RAG layer that manages HuggingFace embeddings, local FAISS vectorstores, literal keyword window extraction, and Cohere reranking calls.
+   * [6] legaily/legaily-doc-ai/server/apps/services/chat.py
+     Role: Fallback chat interface using Cohere's Chat API (`cohere.ClientV2`) wrapped with a legal-focused system instruction prompt (`LEGAL_SYSTEM_PROMPT`).
+
+C. Standalone Streamlit Version (BharatLAW):
+   * [7] legaily/BharatLAW/Ingest.py
+     Role: Ingestion script that processes raw legal text files, breaks them into overlapping sections using a text splitter, creates embeddings using `InLegalBERT`, and compiles the FAISS vector database.
+   * [8] legaily/BharatLAW/app.py
+     Role: Streamlit web application that serves as an alternative RAG pipeline, retrieving context from the FAISS database and querying Together AI's wrapper for the Mistral-7B model.
+
+---
+
+3. DETAILED STEP-BY-STEP RAG EXECUTION FLOW
+-------------------------------------------
+When a user submits a query like "What is the punishment for cheating under section 420?", the system processes the request through the following sequential pipeline:
+
+Step 3.1: Query Capture and Dispatch
+  * The user types their question into the text input in `ChatbotPage.js` [1] and clicks "Send".
+  * The client triggers `sendMessage()`, appending the user message to the UI state and making a POST request to the backend `/api/chat` endpoint mapped in `api.js` [2].
+
+Step 3.2: Intent Analysis & Routing
+  * The FastAPI server in `routes.py` [3] receives the payload.
+  * In the `/chat/` endpoint, the message is checked against regular expressions:
+    - If the text contains statutory terms (e.g., `ipc`, `bns`, `section`, `sec`) or major legal keywords (e.g., `murder`, `theft`, `bail`, `cheat`, `fraud`), the system flags `use_slre = True`.
+    - If no statutory intent is found, it routes to `legal_chat()` in `chat.py` [6].
+
+Step 3.3: SLRE Query Parsing & Database Ingestion
+  * Inside `slre.py` [4], the query is parsed to extract any explicit section numbers (e.g., "420") or matched against the `CRIME_KEYWORD_MAP` (e.g., "cheating" -> Section "420").
+  * A cache lookup is executed based on the SHA-256 hash of the query and mode. If cached, the result returns immediately.
+
+Step 3.4: RAG Retrieval & Reranking
+  * If the data is not in cache, the system initiates retrieval through `rag_engine.py` [5]:
+    - Literal Search: `keyword_windows()` uses regex to locate passages in the legal corpus that contain literal terms from the question (e.g. key acronyms or legal terms).
+    - Semantic Search: `_get_vectorstore()` loads the FAISS index. The user's query is converted to dense vectors using Hugging Face's `"law-ai/InLegalBERT"` model. The FAISS database executes a similarity search to retrieve the top $K$ semantic documents.
+    - Cohere Reranking: The retrieved passages are merged and submitted to Cohere's Reranker API (`co_client.rerank()`). The reranker evaluates the semantic relevance of each candidate chunk relative to the user query and returns the top ranked results.
+
+Step 3.5: Context Enrichment and Structured Assembly
+  * The SLRE layer takes the high-relevance passages and cross-references the section numbers with `LEGAL_KNOWLEDGE_BASE` and `SECTION_CONTENT_HINTS` [4].
+  * The verified fields (such as `cognizable`, `bailable`, `compoundable`, `triable_by`, and the new Bharatiya Nyaya Sanhita `bns` equivalent section) are injected directly alongside the retrieved RAG passages. This guarantees that critical procedural metadata remains accurate.
+
+Step 3.6: LLM Prompts & Generation
+  * The enriched context, prompt guidelines, and user query are formatted into a highly structured system prompt.
+  * The prompt is sent to the LLM (either Cohere's `Mistral/Command` model in FastAPI or Mistral-7B via Together AI in the Streamlit app).
+  * The LLM synthesizes the final output, strictly formatting it in a bulleted layout that clearly details:
+    - Key aspects of the law.
+    - Typical interpretation/application.
+    - Common misconceptions or clarifications.
+    - Legal exceptions.
+    - Relevant procedural attributes.
+
+Step 3.7: Response Parsing and Display
+  * The microservice returns the generated answer and the structured type code to the React frontend [1].
+  * `renderFormattedOutput()` parsed the response text blocks, rendering them in a premium visual interface.
+
+---
+
+4. DATA INGESTION PIPELINE (PRE-COMPUTATION)
+--------------------------------------------
+Before the chatbot can handle requests, the RAG knowledge index must be constructed. This pre-computation is handled by `Ingest.py` [7] (and similarly `ingest_legal_data.py` in the doc-ai service):
+
+1. Document Loading: A `DirectoryLoader` loads all statutory legal documents (in `.txt` format) from the designated raw dataset directory.
+2. Text Splitting: The loader passes raw text to a `RecursiveCharacterTextSplitter`. The splitter breaks the files into smaller chunks (typically 1024 characters per chunk, with an overlap of 200 characters to prevent loss of context across boundaries).
+3. Embedding Generation: Each chunk is passed to the HuggingFace Embeddings library initializing `"law-ai/InLegalBERT"`. This transformer model converts textual chunks into dense 768-dimensional vector representations.
+4. Vector Storage: The generated vectors are stored in a FAISS (Facebook AI Similarity Search) database index.
+5. Serialization: The final FAISS index and the BM25 lexical metadata are serialized and stored locally on the server (under `ipc_embed_db/` or `legal_statutes_index/`) for rapid startup and deserialization at runtime.
+
+---
+
+5. CORE AI & RAG TECHNOLOGIES USED
+----------------------------------
+* Law-AI InLegalBERT: A specialized BERT-based transformer model fine-tuned on Indian Supreme Court cases and legal corpus, ensuring highly precise semantic vector embeddings for legal terminology.
+* FAISS (Facebook AI Similarity Search): An open-source library developed by Meta for efficient similarity searches and clustering of dense vectors.
+* Cohere Rerank: A deep learning re-ranking model that evaluates semantic match between the query and retrieved context, moving the most relevant passages to the top of the context window.
+* LangChain Framework: Integrates the disparate AI components (loaders, splitters, embedders, conversational retrievers, and LLMs) into a unified conversational memory chain.
