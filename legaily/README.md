@@ -1,70 +1,101 @@
-# Getting Started with Create React App
+# Lex AI ⚖️
+**Modernizing the Indian Legal Ecosystem through Artificial Intelligence**
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+*Lex AI is an advanced, AI-powered platform built to digitize, automate, and simplify the complex workflows of the judicial system. By bridging the gap between traditional legal paperwork and modern digital intelligence, Lex AI empowers lawyers, judges, and clients to manage documents, leverage semantic legal search, and streamline their daily operations.*
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## ✨ Core Features
 
-### `npm start`
+- **🤖 Intelligent Legal Chatbot (RAG)**  
+  Ask complex legal questions and get highly accurate, context-aware answers backed by the Indian Penal Code. Powered by LangChain, FAISS, and Huggingface embeddings.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **📄 AI Document Processing**  
+  Instantly upload and summarize lengthy, complex legal documents. Break down language barriers by translating case files into regional languages.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- **📅 Advocate's Digital Diary**  
+  A dedicated calendar and diary system for lawyers to log daily matters, track case progress, visualize their schedule, and receive pop-up notifications.
 
-### `npm test`
+- **📝 Automated Legal Drafting**  
+  Create, format, manage, and save formal legal drafts efficiently in a centralized workspace.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **🔐 Secure, Role-Based Access**  
+  JWT-secured, stateless authentication with tailored, isolated dashboards explicitly designed for the unique needs of **Judges** and **Lawyers**.
 
-### `npm run build`
+---
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## 🛠️ Technology Stack
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| Category | Technologies |
+| :--- | :--- |
+| **Frontend** | React.js, React Router, Tailwind CSS |
+| **Backend Core** | Node.js, Express.js, JWT, Bcrypt |
+| **Database** | MongoDB Atlas, Mongoose ODM |
+| **AI & NLP** | Python, FastAPI, LangChain, FAISS, Huggingface (InLegalBERT), TogetherAI |
+| **Blockchain** | Ethers.js, NFT.storage, IPFS (For immutable document collaboration) |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+---
 
-### `npm run eject`
+## 📂 Project Architecture
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```text
+lex-ai/
+├── legailybackend/     # 🟢 Node.js API Server (Auth, User Data, DB connection)
+├── legaily-doc-ai/     # 🧠 Python AI Microservices (RAG, Summarization, Translation)
+├── legalchain/         # 🔗 Smart Contracts & Blockchain integrations
+├── src/                # ⚛️ React Frontend UI Components & Pages
+├── public/             # 🌐 Static web assets
+└── package.json        # 📦 Frontend dependencies & scripts
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+---
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## 🚀 Getting Started
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Follow these steps to get a local development environment up and running.
 
-## Learn More
+### 1. Backend Setup (Node.js)
+Navigate to the backend directory, install dependencies, and start the server:
+```bash
+cd legailybackend
+npm install
+npm start
+```
+**Environment Variables:** Create a `.env` file in the `legailybackend/` directory with your secrets:
+```env
+MONGO_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_super_secret_jwt_key
+COHERE_API_KEY=your_cohere_api_key
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### 2. AI Services Setup (Python/FastAPI)
+Navigate to the Doc AI server directory, install the Python packages, and run the service:
+```bash
+cd legaily-doc-ai/server
+pip install -r requirements.txt
+python run.py
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### 3. Frontend Setup (React)
+Open a new terminal at the root of the project, install the React dependencies, and launch the client app:
+```bash
+npm install
+npm start
+```
+*The web application will open automatically at `http://localhost:3000`.*
 
-### Code Splitting
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## 💡 Contributions
+This platform was built collaboratively as part of an academic project focusing on:
+- **Full-Stack Development:** Scalable infrastructure, routing, and role-based access.
+- **AI Integration:** Advanced retrieval-augmented generation (RAG) and document parsing.
+- **UI/UX Design:** Clean, highly responsive front-end interfaces tailored for legal professionals.
 
-### Analyzing the Bundle Size
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## 🤝 Acknowledgments
+- **Huggingface** for the InLegalBERT model.
+- **LangChain & FAISS** for powering the semantic search architecture.
+- **TogetherAI & OpenAI** for LLM support.
+- The open-source community for making modern legal tech possible.
