@@ -1,111 +1,48 @@
-# Legaily ⚖️ - AI-Powered Legal Assistance Platform
+# Lex AI ⚖️
+**Modernizing the Indian Legal Ecosystem through Artificial Intelligence**
 
-**Legaily** (Legal + AI) is a comprehensive web-based platform designed to simplify and streamline various legal processes using Artificial Intelligence. It enables lawyers, judges, and clients to manage legal documentation, translate case files, summarize legal texts, and efficiently track legal diaries — all in a user-friendly environment.
-
----
-
-## 🚀 Features
-
-- **Login & Signup Authentication**
-    - Secure authentication system with JWT-based stateless session management.
-    - Role-based access control (Judge and Lawyer views).
-
-- **Doc AI Page**
-    - Upload and summarize complex legal documents.
-    - Translate documents into regional languages using AI-powered summarization models.
-
-- **Advocate Diary**
-    - Allows advocates to log daily matter entries.
-    - Calendar-based visualizations with popup details on click.
-    - Data persistence using local storage and pop-up notifications.
-
-- **Drafts Page**
-    - Save and manage draft documents efficiently.
-
-- **Query Page (Chatbot)**
-    - Legal chatbot integrated using LangChain, Huggingface embeddings, and FAISS vector database.
-    - Provides quick and accurate answers based on Indian Penal Code laws.
-
-- **Role-Specific Views**
-    - Judge View and Lawyer View are accessible based on authenticated user role.
+*Lex AI is an advanced, AI-powered platform built to digitize, automate, and simplify the complex workflows of the judicial system. By bridging the gap between traditional legal paperwork and modern digital intelligence, Lex AI empowers lawyers, judges, and clients to manage documents, leverage semantic legal search, and streamline their daily operations.*
 
 ---
 
-## 📂 Tech Stack
+## ✨ Core Features
 
-### Frontend:
-- React.js
-- React Router
-- Streamlit (for chatbot interface)
-- Tailwind CSS
+- **🤖 Intelligent Legal Chatbot (RAG)**  
+  Ask complex legal questions and get highly accurate, context-aware answers backed by the Indian Penal Code. Powered by LangChain, FAISS, and Huggingface embeddings.
 
-### Backend:
-- Node.js & Express.js
-- MongoDB Atlas (Cloud database)
-- Mongoose ODM
-- JWT Authentication
-- Bcrypt for password hashing
+- **📄 AI Document Processing**  
+  Instantly upload and summarize lengthy, complex legal documents. Break down language barriers by translating case files into regional languages.
 
-### AI & ML:
-- LangChain with Huggingface InLegalBERT model
-- FAISS for semantic search
-- TogetherAI API for LLM-based question answering
+- **📅 Advocate's Digital Diary**  
+  A dedicated calendar and diary system for lawyers to log daily matters, track case progress, visualize their schedule, and receive pop-up notifications.
+
+- **📝 Automated Legal Drafting**  
+  Create, format, manage, and save formal legal drafts efficiently in a centralized workspace.
+
+- **🔐 Secure, Role-Based Access**  
+  JWT-secured, stateless authentication with tailored, isolated dashboards explicitly designed for the unique needs of **Judges** and **Lawyers**.
 
 ---
 
-## 📌 Project Structure
+## 🛠️ Technology Stack
 
-legaily/
-│
-├── legaily_backend/ # Backend Node.js Server (APIs, Auth)
-├── src/ # React Frontend Source Code
-├── public/ # Static Assets
-├── README.md # Project Documentation
-└── package.json # Project Configurations
+| Category | Technologies |
+| :--- | :--- |
+| **Frontend** | React.js, React Router, Tailwind CSS |
+| **Backend Core** | Node.js, Express.js, JWT, Bcrypt |
+| **Database** | MongoDB Atlas, Mongoose ODM |
+| **AI & NLP** | Python, FastAPI, LangChain, FAISS, Huggingface (InLegalBERT), TogetherAI |
+| **Blockchain** | Ethers.js, NFT.storage, IPFS (For immutable document collaboration) |
 
+---
 
+## 📂 Project Architecture
 
-## 🛠️ Installation
-
-### Backend:
-```bash
-cd legaily_backend
-npm install
-node server.js
-
-### Frontend:
-cd legaily
-npm install
-npm start
-
-
-Make sure to configure your .env file with:
-
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_secret_key
-
-
-
-💡 Contributions
-This project was built collaboratively as part of an academic project:
-
-Full-Stack Development: Login, Signup, Role-Based Routing
-
-AI Integration: LangChain-based legal chatbot
-
-Document AI Utilities: Summarization, Translation, Diary Management
-
-UI Design: Clean, responsive front-end with role-specific dashboards.
-
-
-
-🤝Acknowledgments
-OpenAI for GPT-based assistance
-
-Huggingface InLegalBERT model
-
-TogetherAI API
-
-LangChain community
-
-
+```text
+lex-ai/
+├── legailybackend/     # 🟢 Node.js API Server (Auth, User Data, DB connection)
+├── legaily-doc-ai/     # 🧠 Python AI Microservices (RAG, Summarization, Translation)
+├── legalchain/         # 🔗 Smart Contracts & Blockchain integrations
+├── src/                # ⚛️ React Frontend UI Components & Pages
+├── public/             # 🌐 Static web assets
+└── package.json        # 📦 Frontend dependencies & scripts
