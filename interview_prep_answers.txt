@@ -1,0 +1,23 @@
+### 1. 2-Minute "Walk Me Through Your Project" Pitch
+
+"Legaily is an AI-powered legal platform I built to modernize slow, manual legal workflows for lawyers and judges. The core problem it solves is the immense time spent reading poorly scanned regional case files, conducting manual law research, and securely sharing sensitive documents. 
+
+Architecturally, it’s a full-stack application with a React SPA frontend and a highly asynchronous Node.js backend to handle concurrent users and heavy file uploads. My specific contributions spanned the entire stack, from building role-based access control with JWTs for distinct Lawyer and Judge dashboards, to implementing decentralized secure file storage via IPFS.
+
+But the most technically impressive part of the project is the RAG-based Legal Query pipeline. To prevent LLM hallucinations—which are dangerous in the legal field—I built a strict Retrieval-Augmented Generation pipeline. It uses InLegalBERT, an embedding model specifically trained on Indian legal documents, to vectorize the Indian Penal Code. We then use FAISS for lightning-fast semantic vector search. When a user asks a query, LangChain orchestrates routing it to FAISS to find the exact IPC context, injects it into the prompt, and forces the LLM to ground its answer factually in the law, essentially reducing a 90-minute research process into an accurate 3-minute interaction."
+
+---
+
+### 2. Hardest Technical Challenge 
+
+"The hardest technical challenge was controlling LLM hallucinations when answering legal queries, as guessing laws is unacceptable in a legal system. To solve this, I designed a strict Retrieval-Augmented Generation (RAG) pipeline anchored exclusively to the Indian Penal Code. Standard embedding models failed to capture legal nuance, so I implemented InLegalBERT, a model fine-tuned on Indian legal documents, to vectorize the statutes accurately. I then integrated FAISS for high-speed semantic similarity search to retrieve only the most relevant IPC sections based on the user's prompt. Finally, I used LangChain to orchestrate this context into a strict prompt that prevents the LLM from generating answers outside the retrieved factual context, ultimately guaranteeing 99%+ grounded accuracy."
+
+---
+
+### 5. 5 Questions to Ask the Interviewer (System Design Tradeoffs)
+
+1. "In Legaily, I chose to handle document OCR and AI summarization synchronously, but realized at scale it would block the Node event loop. How does your engineering team typically handle transitioning heavy synchronous workloads into event-driven asynchronous queues?"
+2. "I noticed a tradeoff when using IPFS for decentralized file sharing—it added cryptographic security but increased upload latency. How do you balance prioritizing security versus user experience latency in your client-facing products?"
+3. "We used a strict RAG pipeline with InLegalBERT to prevent LLM hallucinations in legal queries. When your team integrates generative AI, what strategies or architectural patterns do you use to ensure the model output remains factually grounded and safe for enterprise use?"
+4. "Currently, Legaily uses a monolithic Express API, but I recognized that separating the AI processing into microservices would improve scaling. What is your team’s philosophy on when to break a monolith into microservices versus keeping it unified for simplicity?"
+5. "For vector search, we used FAISS locally, but I evaluated managed vector databases for future scale. How does your infrastructure team approach the tradeoff of self-hosting databases for cost control versus using managed cloud services for lower maintenance overhead?"

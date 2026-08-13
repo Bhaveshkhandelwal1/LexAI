@@ -1,0 +1,50 @@
+# Legaily Project - Overview & Tech Stack
+
+## Project Description
+Legaily is an advanced, AI-powered web platform meticulously crafted to automate, digitize, and simplify the complex workflows of the Indian judicial ecosystem. It acts as a bridge between traditional legal paperwork and modern digital intelligence by processing unstructured documents, answering complex legal queries, generating formal legal drafts, and allowing secure collaboration between legal professionals.
+
+### Core Features
+- **Intelligent Legal Chatbot (RAG):** A highly accurate, context-aware chatbot grounded entirely in the Indian Penal Code, providing fast answers to complex legal questions without hallucination.
+- **AI Document Processing (DocAI):** Automatically cleans, extracts (OCR), translates, and summarizes unstructured physical legal documents (e.g., scanned FIRs in regional languages) using Computer Vision and Large Language Models.
+- **Automated Legal Drafting:** A smart template filler that takes the repetitive typing out of legal drafting by generating print-ready PDFs based on dynamic form inputs.
+- **Case Management & Secure File Sharing:** Uses Web3 (IPFS) to provide a decentralized, tamper-proof vault for judges and lawyers to share highly confidential case files securely.
+- **Advocate's Digital Diary:** An intelligent digital task manager and calendar to track case progress, deadlines, and linked document summaries.
+
+---
+
+## Technology Stack
+
+### 1. Frontend (Root Directory)
+The main web application interface is built using React.js.
+- **Framework & UI:** React (`react`, `react-dom`), React Router (`react-router-dom`), Lucide React (`lucide-react`), HTML2PDF (`html2pdf.js`)
+- **PDF Viewing:** React PDF Viewer (`@react-pdf-viewer/core`, `@react-pdf-viewer/default-layout`), `react-pdf`, `pdfjs-dist`
+- **Forms:** React Hook Form (`react-hook-form`)
+- **API & Network:** Axios (`axios`)
+- **Web3 Integration:** Ethers.js (`ethers`), NFT Storage (`nft.storage`)
+- **Testing:** Testing Library (`@testing-library/react`, etc.)
+- **Build Tool:** Create React App / Webpack (`react-scripts`)
+
+### 2. Main Backend (`legailybackend`)
+A Node.js backend to handle standard web application logic, APIs, user authentication, and database operations.
+- **Runtime & Framework:** Node.js, Express.js (`express`)
+- **Database:** MongoDB via Mongoose (`mongoose`)
+- **Authentication & Security:** JSON Web Tokens (`jsonwebtoken`), Bcrypt (`bcryptjs`), Cookie Parser (`cookie-parser`), Express Rate Limit (`express-rate-limit`)
+- **Utilities:** CORS (`cors`), Environment Variables (`dotenv`)
+
+### 3. Document AI & RAG Backend (`legaily-doc-ai`)
+A specialized Python-based microservice for processing legal documents, performing Optical Character Recognition (OCR), and facilitating Retrieval-Augmented Generation (RAG) using Large Language Models (LLMs).
+- **Framework & Server:** FastAPI (`fastapi`), Uvicorn (`uvicorn`), `python-multipart`
+- **Document Processing & OCR:** Tesseract (`pytesseract`), PDF Plumber (`pdfplumber`), Pillow (`pillow`), OpenCV (for image pre-processing)
+- **AI & Machine Learning:** PyTorch (`torch`), Transformers (`transformers`), Sentence Transformers (`sentence-transformers`), Cohere (`cohere`)
+- **LLM Orchestration:** LangChain (`langchain-core`, `langchain-community`, `langchain-huggingface`, `langchain-text-splitters`, `langchain-qdrant`)
+- **Search & Vector Database:** Qdrant (`qdrant-client`), BM25 Ranking (`rank_bm25`), FAISS (for geometric cluster similarity search)
+- **Task Queue & Caching:** Celery (`celery`), Redis (`redis`)
+
+### 4. Blockchain & Smart Contracts (`legalchain`)
+The Web3 and blockchain component for securely storing data or managing legal assets on the blockchain, providing tamper-proof document management.
+- **Development Environment:** Hardhat (`hardhat`, `@nomicfoundation/hardhat-toolbox`)
+- **Web3 Library:** Ethers.js (`ethers`)
+- **Decentralized Storage:** NFT.Storage (`nft.storage`), Pinata API (for interacting with IPFS)
+
+### 5. Deployment & Containerization
+- **Docker:** The repository contains `Dockerfile`, `.dockerignore`, and `docker-compose.yml` for containerizing and orchestrating the microservices securely.
