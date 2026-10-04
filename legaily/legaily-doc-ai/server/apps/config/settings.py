@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
+from dotenv import load_dotenv
 
 from project_paths import (
     BHARAT_LAW_DATA_DIR,
@@ -17,6 +18,9 @@ from project_paths import (
     PROJECT_ROOT,
     SERVER_ROOT,
 )
+
+load_dotenv(SERVER_ROOT / ".env")
+load_dotenv(PROJECT_ROOT / ".env")
 
 
 def _env_path(key: str, default: Path) -> Path:
@@ -71,6 +75,13 @@ class Settings:
     tei_url: str = os.getenv("TEI_URL", "")
     tei_batch_size: int = _env_int("TEI_BATCH_SIZE", 32)
     ephemeral_cache_ttl: int = _env_int("EPHEMERAL_CACHE_TTL", 86400)
+
+    # ── Security ─────────────────────────────────────────────────────────────
+    # Shared secret expected in X-Internal-Token header from Node.js backend.
+    # Leave empty to disable enforcement (dev/local mode).
+    internal_service_secret: str = os.getenv("INTERNAL_SERVICE_SECRET", "")
+    jwt_secret: str = os.getenv("JWT_SECRET", "super123")
+    jwt_algorithm: str = os.getenv("JWT_ALGORITHM", "HS256")
 
     # ── Models & API keys ────────────────────────────────────────────────────
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "law-ai/InLegalBERT")

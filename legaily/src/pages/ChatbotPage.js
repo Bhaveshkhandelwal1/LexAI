@@ -119,6 +119,7 @@ export default function ChatbotPage() {
       const res = await fetch(CHAT_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ message: text, history, mode: 'detailed' }),
         signal: controller.signal,
       });

@@ -10,7 +10,7 @@ _LEGAL_CASE_INDICATORS = [
     "high court", "vs", "v.", "citation", "headnote", "act", "article",
     "writ petition", "civil appeal", "criminal appeal", "date of judgment",
     "judges", "cj", "j.", "plaintiff", "defendant", "ratio decidendi",
-    "obiter dicta", "order", "appeal", "respondent", "court of",
+    "obiter dicta", "order", "appeal", "court of",
 ]
 
 # Keywords that indicate a legal contract/agreement (not a court judgment)
@@ -112,7 +112,7 @@ def summarize_text(text):
     try:
         cohere_api_key = get_settings().cohere_api_key
         if not cohere_api_key:
-            return summarize_with_transformers(text)
+            return "Summarization unavailable: COHERE_API_KEY is not configured."
 
         co = cohere.ClientV2(api_key=cohere_api_key)
         is_contract = _looks_like_legal_contract(text)
@@ -145,105 +145,3 @@ def summarize_text(text):
 
     except Exception as e:
         return f"Error during summarization: {str(e)}"
-
-
-_TRANSFORMERS_SUMMARIZER = None
-
-
-def summarize_with_transformers(text: str) -> str:
-    """
-    Offline summarization fallback using HuggingFace Transformers.
-    For legal cases, prepends a brief structured extraction from the first portion.
-    """
-    global _TRANSFORMERS_SUMMARIZER
-
-    if not text or not text.strip():
-        return "No text content to summarize."
-
-    if _looks_like_legal_contract(text):
-        # For legal contracts without Cohere: extract structured info
-        head = text[:8000].strip()
-        parts = []
-        for label, pattern in [
-            ("Document Type", r"^(?:SOFTWARE\s+LICENCE\s+AGREEMENT|agreement|AGREEMENT)[:\s]*([^\n]*)", re.I | re.M),
-            ("Parties", r"(?:Licensor|Licensee|PARTIES)[:\s]*([^\n]+(?:\n[^\n]+){0,2})", re.I),
-            ("Subject", r"(?:Software|Subject\s+Matter)[:\s]*([^\n]+)", re.I),
-            ("Effective Date", r"Effective\s+Date[:\s]*([^\n]+)", re.I),
-            ("Term", r"Term[:\s]*([^\n]+(?:\n[^\n]+){0,1})", re.I),
-            ("Charges", r"Charges[:\s]*([^\n]+)", re.I),
-            ("Termination", r"Termination[:\s]*([^\n]+(?:\n[^\n]+){0,2})", re.I),
-            ("Governing Law", r"governed\s+by.*?([^\n]+)", re.I),
-        ]:
-            m = re.search(pattern, head, re.M | re.S)
-            if m:
-                val = m.group(1).strip()[:300].replace("\n", " ")
-                if val:
-                    parts.append(f"**{label}**: {val}")
-        if parts:
-            return "\n".join(parts) + "\n\n**Note**: For a fuller summary with key terms, use an API key (COHERE_API_KEY)."
-        # Fall through to generic if extraction yielded little
-    elif _looks_like_legal_case(text):
-        # For legal cases without Cohere: extract structured info from first ~8000 chars
-        head = text[:8000].strip()
-        parts = []
-        for label, pattern in [
-            ("Case/Parties", r"(?:PETITIONER|Plaintiff|Appellant)[:\s]+([^\n]+(?:Vs?\.?[^\n]+)?)", re.I),
-            ("Date", r"DATE\s+OF\s+JUDGMENT[:\s]*([^\n]+)", re.I),
-            ("Bench", r"BENCH[:\s]*([^\n]+(?:\n[^\n]+){0,3})", re.I),
-            ("Citation", r"CITATION[:\s]*([^\n]+)", re.I),
-            ("Acts/Articles", r"ACT[:\s]*([^\n]+)", re.I),
-            ("Headnote", r"HEADNOTE[:\s]*([^\n]+(?:\n[^\n]+){0,5})", re.I),
-        ]:
-            m = re.search(pattern, head, re.M | re.S)
-            if m:
-                val = m.group(1).strip()[:400].replace("\n", " ")
-                parts.append(f"**{label}**: {val}")
-        if parts:
-            structured = "\n".join(parts)
-            try:
-                from transformers import pipeline
-                if _TRANSFORMERS_SUMMARIZER is None:
-                    _TRANSFORMERS_SUMMARIZER = pipeline(
-                        "summarization",
-                        model=os.getenv("HF_SUMMARY_MODEL", "sshleifer/distilbart-cnn-12-6"),
-                    )
-                body = text[4000:12000]  # middle section for summary
-                out = _TRANSFORMERS_SUMMARIZER(
-                    body[:4000],
-                    max_length=120,
-                    min_length=30,
-                    do_sample=False,
-                )
-                extra = ""
-                if isinstance(out, list) and out and isinstance(out[0], dict):
-                    extra = out[0].get("summary_text", "")
-                return f"{structured}\n\n**Summary of reasoning**: {extra}" if extra else structured
-            except Exception:
-                return structured
-
-    try:
-        from transformers import pipeline
-
-        if _TRANSFORMERS_SUMMARIZER is None:
-            _TRANSFORMERS_SUMMARIZER = pipeline(
-                "summarization",
-                model=os.getenv("HF_SUMMARY_MODEL", "sshleifer/distilbart-cnn-12-6"),
-            )
-
-        max_chars = get_settings().summary_max_chars
-        clipped = text.strip()
-        if len(clipped) > max_chars:
-            clipped = clipped[:max_chars]
-
-        out = _TRANSFORMERS_SUMMARIZER(
-            clipped,
-            max_length=int(os.getenv("SUMMARY_MAX_LENGTH", "160")),
-            min_length=int(os.getenv("SUMMARY_MIN_LENGTH", "40")),
-            do_sample=False,
-        )
-
-        if isinstance(out, list) and out and isinstance(out[0], dict):
-            return out[0].get("summary_text") or "No summary returned."
-        return str(out) if out is not None else "No summary returned."
-    except Exception as e:
-        return f"Summarization unavailable (no COHERE_API_KEY and local model failed): {str(e)}"

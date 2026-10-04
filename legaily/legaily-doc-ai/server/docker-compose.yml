@@ -46,7 +46,7 @@ services:
       - "8000:8000"
     volumes:
       - .:/app
-      - ../../BharatLAW/data:/app/data
+      - ../../data:/app/data
     environment:
       - REDIS_URL=redis://redis:6379/0
       - QDRANT_URL=http://qdrant:6333

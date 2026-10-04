@@ -24,13 +24,5 @@ services:
       - /usr/src/app/node_modules
     environment:
       - MONGO_URI=${MONGO_URI:-}
+      - JWT_SECRET=${JWT_SECRET:-super123}
       - FRONTEND_URL=http://localhost:3000
-
-  bharatlaw:
-    build: ./BharatLAW
-    ports:
-      - "8501:8501"
-    volumes:
-      - ./BharatLAW:/app
-    environment:
-      - PYTHONUNBUFFERED=1

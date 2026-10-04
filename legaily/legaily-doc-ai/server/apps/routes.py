@@ -1,11 +1,56 @@
-from fastapi import APIRouter, File, UploadFile, Form
+from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile, Form
 from fastapi.responses import JSONResponse
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 import os
+from apps.config.settings import get_settings
+
+
+from fastapi import Request
+import jwt
+from jwt import PyJWTError
+
+def verify_token(
+    request: Request,
+    authorization: str = Header(default=""),
+) -> dict:
+    """
+    Validates user JWT token (via 'Authorization: Bearer <token>' header or 'token' cookie).
+    If REQUIRE_AUTH is false or in dev mode without token, permits dev testing.
+    """
+    settings = get_settings()
+
+    # Extract JWT from Authorization header or httpOnly cookie
+    token = None
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+    elif "token" in request.cookies:
+        token = request.cookies.get("token")
+
+    # If no token provided: check if enforcement is active
+    if not token:
+        if os.getenv("REQUIRE_AUTH", "false").lower() != "true":
+            # Dev / local mode
+            return {"role": "anonymous_dev"}
+        raise HTTPException(status_code=401, detail="Authentication required: No token provided.")
+
+    try:
+        payload = jwt.decode(
+            token,
+            settings.jwt_secret,
+            algorithms=[settings.jwt_algorithm],
+        )
+        return payload
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token has expired.")
+    except PyJWTError as e:
+        raise HTTPException(status_code=401, detail=f"Invalid token: {str(e)}")
+
+
+# Shorthand dependency alias used in every protected route
+_auth = Depends(verify_token)
 from apps.services.ocr import extract_text
 from apps.services.summarizer import summarize_text
-from apps.services.translator import google_translate_text
 from apps.services.chat import chat as legal_chat
 from apps.services.qa_summary import qa_over_summary
 from apps.services.drafter import generate_draft
@@ -14,7 +59,7 @@ from apps.services.slre import get_structured_response
 router = APIRouter()
 
 
-@router.get("/health/")
+@router.get("/health/", dependencies=[Depends(verify_token)])
 async def health_check():
     """Check connectivity to Redis, Qdrant, TEI, and Celery broker."""
     import httpx
@@ -77,7 +122,7 @@ class DraftRequest(BaseModel):
     refine_tone: bool = False
 
 
-@router.post("/qa_summary/")
+@router.post("/qa_summary/", dependencies=[Depends(verify_token)])
 async def qa_summary_endpoint(body: QASummaryRequest):
     """Answers a question based on a provided summary using RAG."""
     try:
@@ -100,7 +145,7 @@ def _safe_str(s) -> str:
     return str(s).encode("utf-8", errors="surrogatepass").decode("utf-8", errors="replace")
 
 
-@router.post("/chat/")
+@router.post("/chat/", dependencies=[Depends(verify_token)])
 async def chat_endpoint(body: ChatRequest):
     """Legal AI Assistant: fast SLRE for statute queries; simple chat otherwise."""
     import traceback as _tb
@@ -145,7 +190,7 @@ async def chat_endpoint(body: ChatRequest):
         return JSONResponse(status_code=500, content={"message": _safe_str(e)})
 
 # Summarization endpoint (unchanged)
-@router.post("/process/")
+@router.post("/process/", dependencies=[Depends(verify_token)])
 async def process_file(file: UploadFile = File(...), action: str = Form("summarize")):
     try:
         text = await extract_text(file)
@@ -160,7 +205,7 @@ async def process_file(file: UploadFile = File(...), action: str = Form("summari
         return JSONResponse(status_code=500, content={"message": str(e)})
 
 # Unified translation endpoint using async Celery Tasks
-@router.post("/translate/")
+@router.post("/translate/", dependencies=[Depends(verify_token)])
 async def google_translate_file(
     file: UploadFile = File(...), 
     target_language: str = Form(...)
@@ -200,7 +245,7 @@ async def google_translate_file(
     except Exception as e:
         return JSONResponse(status_code=500, content={"message": str(e)})
 
-@router.get("/translate/status/{task_id}")
+@router.get("/translate/status/{task_id}", dependencies=[Depends(verify_token)])
 async def get_translation_status(task_id: str):
     from celery.result import AsyncResult
     from apps.worker import celery_app
@@ -215,7 +260,7 @@ async def get_translation_status(task_id: str):
     return {"status": "failed", "state": res.state, "error": str(res.info)}
 
 
-@router.post("/draft/")
+@router.post("/draft/", dependencies=[Depends(verify_token)])
 async def draft_endpoint(body: DraftRequest):
     """Generates a court-ready legal draft."""
     try:

@@ -2,6 +2,10 @@ const express = require('express');
 const router = express.Router();
 const DiaryEntry = require('../models/DiaryEntry');
 const authMiddleware = require('../middleware/authMiddleware');
+const authorize = require('../middleware/roleMiddleware');
+
+// Restrict all diary routes to lawyers and admins
+router.use(authMiddleware, authorize('lawyer'));
 
 // Get all diary entries for the logged-in user
 router.get('/all', authMiddleware, async (req, res) => {

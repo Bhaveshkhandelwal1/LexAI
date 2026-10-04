@@ -55,21 +55,19 @@ export default function App() {
   const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
     const role = localStorage.getItem("role");
     const username = localStorage.getItem("username");
-    if (token && role && username) {
-      setUser({ token, role, username });
+    if (role && username) {
+      setUser({ role, username });
     }
     setAuthChecked(true);
   }, []);
 
   const handleLogin = () => {
-    const token = localStorage.getItem("token");
     const role = localStorage.getItem("role");
     const username = localStorage.getItem("username");
-    if (token && role && username) {
-      setUser({ token, role, username });
+    if (role && username) {
+      setUser({ role, username });
     }
   };
 

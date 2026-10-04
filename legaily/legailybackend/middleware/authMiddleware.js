@@ -1,11 +1,8 @@
 const jwt = require('jsonwebtoken');
 
 const authMiddleware = (req, res, next) => {
-  // Read token from httpOnly cookie first (browser), then fall back to
-  // Authorization header (non-browser / backward compat)
-  let token =
-    req.cookies?.token ||
-    (req.header('Authorization') || '').replace(/^Bearer\s+/i, '');
+  // Pure httpOnly cookie authentication
+  const token = req.cookies?.token;
 
   if (!token) {
     return res.status(401).json({ message: 'No token, authorization denied' });

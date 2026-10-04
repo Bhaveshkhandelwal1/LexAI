@@ -1,6 +1,5 @@
 const express = require('express');
 const router = express.Router();
-const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const User = require('../models/User');
@@ -82,7 +81,7 @@ router.post('/login', loginLimiter, async (req, res) => {
     // Try password against all matched users (handles duplicate/old records safely)
     let user = null;
     for (const candidate of matchingCandidates) {
-      const ok = await bcrypt.compare(password, candidate.password);
+      const ok = await candidate.comparePassword(password);
       if (ok) {
         user = candidate;
         break;
@@ -92,7 +91,7 @@ router.post('/login', loginLimiter, async (req, res) => {
     if (!user)
       return res.status(400).json({ message: 'Invalid credentials' });
 
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
       expiresIn: '1d',
     });
 
@@ -105,7 +104,6 @@ router.post('/login', loginLimiter, async (req, res) => {
     });
 
     res.status(200).json({
-      token,  // still returned for non-browser clients
       user: {
         username: user.username,
         email: user.email,

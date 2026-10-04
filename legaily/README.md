@@ -42,7 +42,6 @@
 lex-ai/
 ├── legailybackend/     # 🟢 Node.js API Server (Auth, User Data, DB connection)
 ├── legaily-doc-ai/     # 🧠 Python AI Microservices (RAG, Summarization, Translation)
-├── legalchain/         # 🔗 Smart Contracts & Blockchain integrations
 ├── src/                # ⚛️ React Frontend UI Components & Pages
 ├── public/             # 🌐 Static web assets
 └── package.json        # 📦 Frontend dependencies & scripts

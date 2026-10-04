@@ -39,10 +39,7 @@ const AdvDiary = () => {
 
   const fetchEntries = async () => {
     try {
-      const token = localStorage.getItem("token");
-      if (!token) return;
       const res = await fetch(`${API_BASE}/all`, {
-        headers: { "Authorization": `Bearer ${token}` },
         credentials: "include",
       });
       if (res.ok) {
@@ -64,20 +61,12 @@ const AdvDiary = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const token = localStorage.getItem("token");
-    if (!token) {
-      toast.error("Please login first.");
-      return;
-    }
 
     try {
       if (editingId) {
         const res = await fetch(`${API_BASE}/update/${editingId}`, {
           method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`,
-          },
+          headers: { "Content-Type": "application/json" },
           credentials: "include",
           body: JSON.stringify(form)
         });
@@ -98,10 +87,7 @@ const AdvDiary = () => {
       } else {
         const res = await fetch(`${API_BASE}/create`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`,
-          },
+          headers: { "Content-Type": "application/json" },
           credentials: "include",
           body: JSON.stringify(form)
         });
@@ -128,11 +114,9 @@ const AdvDiary = () => {
     const ok = window.confirm("Are you sure you want to delete this diary entry?");
     if (!ok) return;
 
-    const token = localStorage.getItem("token");
     try {
       const res = await fetch(`${API_BASE}/delete/${id}`, {
         method: "DELETE",
-        headers: { "Authorization": `Bearer ${token}` },
         credentials: "include",
       });
       if (res.ok) {

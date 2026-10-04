@@ -19,3 +19,4 @@ redis
 celery
 qdrant-client
 langchain-qdrant
+pyjwt

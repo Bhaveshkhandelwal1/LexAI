@@ -29,7 +29,6 @@ export default function Login({ onLogin }) {
       if (response.ok) {
         localStorage.setItem("role", data.user.role);
         localStorage.setItem("username", data.user.username);
-        localStorage.setItem("token", data.token);
         if (onLogin) onLogin();
         navigate("/");
       } else {
